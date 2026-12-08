@@ -81,4 +81,10 @@ def ubah_matkul(kode: str, m: MatkulIn):
     raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
 
 
-# TODO 4: DELETE /matkul/{kode} (204)
+@app.delete("/matkul/{kode}", status_code=204)
+def hapus_matkul(kode: str):
+    for idx, item in enumerate(DATA):
+        if item["kode"] == kode:
+            DATA.pop(idx)
+            return
+    raise HTTPException(status_code=404, detail="Mata kuliah tidak ditemukan")
