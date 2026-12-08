@@ -11,24 +11,36 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+class MatkulIn(BaseModel):
+    kode: str = Field(pattern=r"^IF\d{2}-\d{5}$")
+    nama: str = Field(min_length=3)
+    sks: int = Field(ge=1, le=6)
+
+
+class MatkulOut(MatkulIn):
+    id: int
+
+
 DATA: list[dict] = [
-    {"kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
-    {"kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
-    {"kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
-    {"kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
+    {"id": 1, "kode": "IF25-22014", "nama": "Pengembangan Aplikasi Web", "sks": 3},
+    {"id": 2, "kode": "IF25-22017", "nama": "Pengembangan Aplikasi Mobile", "sks": 3},
+    {"id": 3, "kode": "IF25-21012", "nama": "Basis Data", "sks": 3},
+    {"id": 4, "kode": "IF25-21099", "nama": "Kerja Praktik", "sks": 2},
 ]
+
 
 @app.get("/")
 def beranda():
     return {"pesan": "API KRS berjalan"}
 
-# TODO 1: GET /matkul dengan query sks (opsional) dan batas (bawaan 5 + A, A=7 -> 12)
-@app.get("/matkul")
+
+@app.get("/matkul", response_model=list[MatkulOut])
 def daftar_matkul(sks: int | None = None, batas: int = 12):
     hasil = [m for m in DATA if sks is None or m["sks"] == sks]
     return hasil[:batas]
-# TODO 2: GET /matkul/{kode}, 404 bila tidak ada
-@app.get("/matkul/{kode}")
+
+
+@app.get("/matkul/{kode}", response_model=MatkulOut)
 def detail_matkul(kode: str):
     for m in DATA:
         if m["kode"] == kode:
