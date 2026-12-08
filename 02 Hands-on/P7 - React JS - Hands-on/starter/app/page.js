@@ -16,6 +16,7 @@ export default function Beranda() {
   const [kode, setKode] = useState("");
   const [nama, setNama] = useState("");
   const [sks, setSks] = useState("3");
+  const [fieldErrors, setFieldErrors] = useState({});
   const [galatForm, setGalatForm] = useState("");
   const [pesanSukses, setPesanSukses] = useState("");
 
@@ -56,6 +57,7 @@ export default function Beranda() {
 
   async function handleTambah(e) {
     e.preventDefault();
+    setFieldErrors({});
     setGalatForm("");
     setPesanSukses("");
 
@@ -69,8 +71,32 @@ export default function Beranda() {
       }),
     });
 
+    if (res.status === 422) {
+      const { detail } = await res.json();
+      const errors = {};
+      if (Array.isArray(detail)) {
+        for (const err of detail) {
+          const field = err.loc?.[err.loc.length - 1];
+          if (field && !errors[field]) {
+            errors[field] = err.msg;
+          }
+        }
+      }
+      setFieldErrors(errors);
+      if (Object.keys(errors).length === 0) {
+        setGalatForm(detail?.[0]?.msg || "Data tidak valid.");
+      }
+      return;
+    }
+
+    if (res.status === 409) {
+      const data = await res.json();
+      setFieldErrors({ kode: data.detail });
+      return;
+    }
+
     if (!res.ok) {
-      setGalatForm("Gagal menyimpan mata kuliah. Periksa data atau API.");
+      setGalatForm("Gagal menyimpan. Coba lagi.");
       return;
     }
 
@@ -79,7 +105,7 @@ export default function Beranda() {
     setKode("");
     setNama("");
     setSks("3");
-    setPesanSukses("Mata kuliah tersimpan.");
+    setPesanSukses("Mata kuliah berhasil ditambahkan.");
   }
 
   return (
@@ -100,7 +126,13 @@ export default function Beranda() {
               value={kode}
               onChange={(e) => setKode(e.target.value)}
               placeholder="Contoh: IF25-22020"
+              aria-invalid={Boolean(fieldErrors.kode)}
             />
+            {fieldErrors.kode && (
+              <p role="alert" className="field-error">
+                {fieldErrors.kode}
+              </p>
+            )}
           </div>
           <div className="kolom">
             <label htmlFor="nama">Nama Mata Kuliah</label>
@@ -109,7 +141,13 @@ export default function Beranda() {
               value={nama}
               onChange={(e) => setNama(e.target.value)}
               placeholder="Contoh: Jaringan Komputer"
+              aria-invalid={Boolean(fieldErrors.nama)}
             />
+            {fieldErrors.nama && (
+              <p role="alert" className="field-error">
+                {fieldErrors.nama}
+              </p>
+            )}
           </div>
           <div className="kolom">
             <label htmlFor="sks">SKS</label>
@@ -118,7 +156,13 @@ export default function Beranda() {
               type="number"
               value={sks}
               onChange={(e) => setSks(e.target.value)}
+              aria-invalid={Boolean(fieldErrors.sks)}
             />
+            {fieldErrors.sks && (
+              <p role="alert" className="field-error">
+                {fieldErrors.sks}
+              </p>
+            )}
           </div>
           {galatForm && <p role="alert">{galatForm}</p>}
           {pesanSukses && <p className="sukses">{pesanSukses}</p>}
