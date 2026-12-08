@@ -1,6 +1,75 @@
-:root { --utama: hsl(252, 60%, 40%); }   /* ganti dengan warna dari NIM kalian (P3) */
-*, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 24px; font-family: sans-serif; line-height: 1.6; }
-button { padding: 6px 14px; border-radius: 6px; border: 1px solid var(--utama); background: white; cursor: pointer; }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
-[role="alert"] { color: #8C1515; }
+:root {
+  --utama: hsl(252, 60%, 40%);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  font-family: sans-serif;
+  line-height: 1.6;
+  max-width: 760px;
+}
+
+button {
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid var(--utama);
+  background: white;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background: hsl(252, 60%, 96%);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+[role="alert"] {
+  color: #8C1515;
+}
+
+.ringkasan {
+  margin-bottom: 16px;
+  font-weight: 600;
+}
+
+.form-tambah {
+  margin-bottom: 24px;
+  padding: 16px;
+  border: 1px solid #d4d4d8;
+  border-radius: 8px;
+}
+
+.kolom {
+  margin-bottom: 12px;
+}
+
+.kolom label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.kolom input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #a1a1aa;
+  border-radius: 6px;
+}
+
+.field-error {
+  margin: 4px 0 0;
+  font-size: 0.9rem;
+}
+
+.sukses {
+  color: #166534;
+  font-weight: 600;
+}
